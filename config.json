@@ -1,0 +1,5 @@
+{
+  "name": "CTFd Bitcoin rewards challange",
+  "route": "/admin/bitcoin/",
+  "config": null
+}

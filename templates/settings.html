@@ -1,0 +1,337 @@
+{% extends "settings.html" %}
+
+{% block content %}
+  {{ super() }}
+
+  <!-- Add Bitcoin tab navigation -->
+  <script>
+  // Add Bitcoin tab to navigation
+  document.addEventListener('DOMContentLoaded', function() {
+      // Find the nav pills container
+      const navPills = document.querySelector('.nav-pills');
+      if (navPills) {
+          // Create Bitcoin tab
+          const bitcoinTab = document.createElement('button');
+          bitcoinTab.className = 'nav-link';
+          bitcoinTab.id = 'settings-bitcoin-tab';
+          bitcoinTab.setAttribute('data-bs-toggle', 'pill');
+          bitcoinTab.setAttribute('data-bs-target', '#bitcoin');
+          bitcoinTab.setAttribute('role', 'tab');
+          bitcoinTab.innerHTML = '<i class="fab fa-bitcoin"></i> Bitcoin';
+
+          // Add Bitcoin tab to navigation
+          navPills.appendChild(bitcoinTab);
+      }
+
+      // Find the tab content container
+      const tabContent = document.querySelector('#v-pills-tabContent');
+      if (tabContent) {
+          // Create Bitcoin tab content
+          const bitcoinPane = document.createElement('div');
+          bitcoinPane.className = 'tab-pane fade';
+          bitcoinPane.id = 'bitcoin';
+          bitcoinPane.setAttribute('role', 'tabpanel');
+          bitcoinPane.innerHTML = `
+              <div class="row">
+                  <div class="col-12">
+                      <!-- Bitcoin Balance Widget -->
+                      <div id="bitcoin-profile-widget" class="card mb-4" style="display: none;">
+                          <div class="card-header bg-gradient" style="background: linear-gradient(135deg, #f7931a 0%, #ffb84d 100%);">
+                              <h5 class="mb-0 d-flex align-items-center">
+                                  <i class="fab fa-bitcoin me-2"></i>
+                                  ⚡ Bitcoin Rewards
+                              </h5>
+                          </div>
+                          <div class="card-body">
+                              <!-- Balance Display Section -->
+                              <div class="row text-center mb-3">
+                                  <div class="col-md-4">
+                                      <div class="p-3 border rounded">
+                                          <h6 class="text-muted mb-1">Available Balance</h6>
+                                          <div class="bitcoin-loading">
+                                              <i class="fas fa-spinner fa-spin"></i>
+                                          </div>
+                                          <h4 class="text-success mb-0" id="profile-balance-sats">0</h4>
+                                          <small class="text-muted">satoshis</small>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="p-3 border rounded">
+                                          <h6 class="text-muted mb-1">USD Value</h6>
+                                          <h4 class="text-primary mb-0" id="profile-balance-usd">$0.00</h4>
+                                          <small class="text-muted" id="profile-balance-btc">0.00000000 BTC</small>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                      <div class="p-3 border rounded">
+                                          <h6 class="text-muted mb-1">Total Earned</h6>
+                                          <h4 class="text-info mb-0" id="profile-total-earned">0</h4>
+                                          <small class="text-muted">lifetime satoshis</small>
+                                      </div>
+                                  </div>
+                              </div>
+
+                              <!-- Withdrawal Section -->
+                              <div class="text-center mb-3">
+                                  <button id="withdraw-bitcoin-btn" class="btn btn-warning" style="background-color: #f7931a; border-color: #f7931a;" disabled>
+                                      <i class="fas fa-paper-plane me-2"></i>
+                                      Withdraw Balance
+                                  </button>
+                                  <div id="withdrawal-info" class="mt-2">
+                                      <small class="text-muted">
+                                          Minimum withdrawal: <span id="min-withdrawal-amount">1,000</span> sats
+                                      </small>
+                                  </div>
+                              </div>
+
+                              <!-- Stats Section -->
+                              <div class="row text-center">
+                                  <div class="col-md-6">
+                                      <small class="text-muted">
+                                          Total Withdrawn: <strong id="profile-total-withdrawn">0</strong> sats
+                                      </small>
+                                  </div>
+                                  <div class="col-md-6">
+                                      <small class="text-muted">
+                                          Last Withdrawal: <span id="profile-last-withdrawal">Never</span>
+                                      </small>
+                                  </div>
+                              </div>
+
+                              <!-- Messages Container -->
+                              <div id="bitcoin-profile-messages"></div>
+                          </div>
+                      </div>
+
+                      <!-- Transaction History -->
+                      <div class="card mb-4">
+                          <div class="card-header">
+                              <h5 class="mb-0">
+                                  <i class="fas fa-history me-2"></i>
+                                  Transaction History
+                              </h5>
+                          </div>
+                          <div class="card-body">
+                              <div id="bitcoin-transactions">
+                                  <div class="text-center text-muted py-4">
+                                      <i class="fas fa-spinner fa-spin"></i>
+                                      <p class="mt-2">Loading transaction history...</p>
+                                  </div>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          `;
+
+          // Add Bitcoin tab content
+          tabContent.appendChild(bitcoinPane);
+
+          // Load Bitcoin balance functionality
+          loadBitcoinBalance();
+      }
+  });
+
+  // Function to load Bitcoin balance and transactions
+  function loadBitcoinBalance() {
+      // Check if Bitcoin plugin is enabled
+      fetch('/api/v1/bitcoin/balance', {
+          method: 'GET',
+          headers: {
+              'Content-Type': 'application/json'
+          }
+      })
+      .then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              // Show Bitcoin widget
+              const widget = document.getElementById('bitcoin-profile-widget');
+              if (widget) {
+                  widget.style.display = 'block';
+              }
+
+              // Update balance display
+              updateBalanceDisplay(data.data);
+
+              // Load transaction history
+              loadTransactionHistory();
+          }
+      })
+      .catch(error => {
+          console.error('Error loading Bitcoin balance:', error);
+      });
+  }
+
+  // Function to update balance display
+  function updateBalanceDisplay(balanceData) {
+      // Update satoshi balance
+      const satsElement = document.getElementById('profile-balance-sats');
+      if (satsElement) {
+          satsElement.textContent = balanceData.balance_satoshi.toLocaleString();
+      }
+
+      // Update USD value (using approximate rate)
+      const btcValue = balanceData.balance_satoshi / 100000000;
+      const usdValue = btcValue * 45000; // Approximate BTC price
+
+      const usdElement = document.getElementById('profile-balance-usd');
+      if (usdElement) {
+          usdElement.textContent = '$' + usdValue.toFixed(2);
+      }
+
+      const btcElement = document.getElementById('profile-balance-btc');
+      if (btcElement) {
+          btcElement.textContent = btcValue.toFixed(8) + ' BTC';
+      }
+
+      // Enable withdraw button if balance > 0
+      const withdrawBtn = document.getElementById('withdraw-bitcoin-btn');
+      if (withdrawBtn && balanceData.balance_satoshi >= 1000) {
+          withdrawBtn.disabled = false;
+          withdrawBtn.addEventListener('click', showWithdrawalModal);
+      }
+  }
+
+  // Function to load transaction history
+  function loadTransactionHistory() {
+      // Load rewards
+      fetch('/api/v1/bitcoin/rewards', {
+          method: 'GET',
+          headers: {
+              'Content-Type': 'application/json'
+          }
+      })
+      .then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              displayTransactions(data.data.rewards || []);
+          }
+      })
+      .catch(error => {
+          console.error('Error loading transactions:', error);
+      });
+  }
+
+  // Function to display transactions
+  function displayTransactions(rewards) {
+      const container = document.getElementById('bitcoin-transactions');
+      if (!container) return;
+
+      if (rewards.length === 0) {
+          container.innerHTML = `
+              <div class="text-center text-muted py-4">
+                  <i class="fas fa-coins fa-3x mb-3"></i>
+                  <p>No Bitcoin transactions yet. Solve Bitcoin challenges to earn rewards!</p>
+              </div>
+          `;
+          return;
+      }
+
+      let html = '<div class="table-responsive"><table class="table table-striped">';
+      html += `
+          <thead>
+              <tr>
+                  <th>Date</th>
+                  <th>Challenge</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Transaction</th>
+              </tr>
+          </thead>
+          <tbody>
+      `;
+
+      rewards.forEach(reward => {
+          const date = new Date(reward.awarded_at);
+          const btcAmount = reward.amount_satoshi / 100000000;
+          const status = reward.is_paid ?
+              '<span class="badge bg-success">Paid</span>' :
+              '<span class="badge bg-warning">Pending</span>';
+
+          html += `
+              <tr>
+                  <td>${date.toLocaleDateString()} ${date.toLocaleTimeString()}</td>
+                  <td>${reward.challenge_name || 'Challenge Reward'}</td>
+                  <td>${reward.amount_satoshi.toLocaleString()} sats</td>
+                  <td>${status}</td>
+                  <td>
+                      ${reward.transaction_hash ?
+                          `<a href="https://blockstream.info/tx/${reward.transaction_hash}" target="_blank" class="btn btn-sm btn-outline-primary">View</a>` :
+                          '-'}
+                  </td>
+              </tr>
+          `;
+      });
+
+      html += '</tbody></table></div>';
+      container.innerHTML = html;
+  }
+
+  // Function to show withdrawal modal
+  function showWithdrawalModal() {
+      // Simple withdrawal prompt
+      const balanceSats = parseInt(document.getElementById('profile-balance-sats').textContent.replace(/,/g, ''));
+
+      if (balanceSats < 1000) {
+          alert('Minimum withdrawal is 1,000 satoshis');
+          return;
+      }
+
+      const amount = prompt(`Enter withdrawal amount (satoshis):\nAvailable: ${balanceSats.toLocaleString()} sats\nMinimum: 1,000 sats`, balanceSats);
+
+      if (amount && parseInt(amount) >= 1000 && parseInt(amount) <= balanceSats) {
+          const address = prompt('Enter your Bitcoin address:');
+
+          if (address) {
+              createWithdrawal(parseInt(amount), address);
+          }
+      }
+  }
+
+  // Function to create withdrawal
+  function createWithdrawal(amount, address) {
+      fetch('/api/v1/bitcoin/withdraw', {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+          },
+          body: JSON.stringify({
+              amount_satoshi: amount,
+              withdrawal_address: address,
+              type: 'onchain'
+          })
+      })
+      .then(response => response.json())
+      .then(data => {
+          if (data.success) {
+              alert('Withdrawal request created successfully!');
+              location.reload();
+          } else {
+              alert('Error: ' + data.message);
+          }
+      })
+      .catch(error => {
+          console.error('Error creating withdrawal:', error);
+          alert('Failed to create withdrawal request');
+      });
+  }
+  </script>
+
+  <style>
+  .bitcoin-loading {
+      display: none;
+      font-size: 0.8em;
+      color: #f7931a;
+  }
+
+  #bitcoin-profile-widget .card-header {
+      border-bottom: none;
+  }
+
+  #bitcoin-profile-widget .border {
+      border-color: #f7931a !important;
+      background: linear-gradient(135deg, rgba(247, 147, 26, 0.05) 0%, rgba(255, 184, 77, 0.05) 100%);
+  }
+  </style>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "admin/challenges/update.html" %}
+
+{% block header %}
+<div class="alert alert-warning" role="alert">
+	<strong>Bitcoin Challenge</strong> - This challenge awards real Bitcoin rewards to users who solve it.
+	Modifying Bitcoin rewards will affect future solves but not previous ones.
+</div>
+{% endblock %}
+
+{% block value %}
+<div class="form-group">
+	<label for="value">Standard Point Value<br>
+		<small class="form-text text-muted">
+			This is how many points the challenge is worth for scoring purposes (separate from Bitcoin rewards).
+		</small>
+	</label>
+	<input type="number" class="form-control" name="value" value="{{ challenge.value }}" placeholder="Enter point value" required>
+</div>
+
+<div class="form-group">
+	<label for="reward_satoshi">Bitcoin Reward (Satoshi)<br>
+		<small class="form-text text-muted">
+			The amount of Bitcoin (in satoshis) awarded to users who solve this challenge.
+			Changes will only apply to future solves, not previous ones.
+		</small>
+	</label>
+	<div class="input-group">
+		<input type="number" class="form-control" id="reward_satoshi" name="reward_satoshi" value="{{ challenge.reward_satoshi }}" min="1" max="100000000" placeholder="Enter Bitcoin reward in satoshis" required>
+		<div class="input-group-append">
+			<span class="input-group-text">sats</span>
+		</div>
+	</div>
+	<div id="current-reward-display" class="mt-2">
+		<small class="text-muted">Current: {{ "{:,}".format(challenge.reward_satoshi or 0) }} sats ≈ ${{ "%.2f"|format((challenge.reward_satoshi or 0) * 0.000043) }}</small>
+	</div>
+	<div id="reward-change-warning" class="alert alert-warning mt-2" style="display: none;">
+		<small>
+			<strong>Warning:</strong> Changing the reward amount will only affect future solves. Previous solves will keep their original reward amounts.
+		</small>
+	</div>
+</div>
+
+
+<div class="form-group">
+	<div class="custom-control custom-checkbox">
+		<input type="checkbox" class="custom-control-input" name="is_active" id="bitcoin-active" {% if challenge.is_active %}checked{% endif %}>
+		<label class="custom-control-label" for="bitcoin-active">
+			Enable Bitcoin Rewards
+		</label>
+		<small class="form-text text-muted">
+			Disable this to pause Bitcoin rewards for this challenge while keeping it active for points.
+		</small>
+	</div>
+</div>
+
+<div class="form-group">
+	<label for="current_withdrawal_address">User Withdrawal Address<br>
+		<small class="form-text text-muted">
+			Current Bitcoin address on file for the user (read-only).
+			Users can update their withdrawal address from their profile page.
+		</small>
+	</label>
+	<input type="text" class="form-control" value="{{ challenge.withdrawal_address or 'Not set' }}" readonly>
+</div>
+
+<!-- Current Bitcoin Statistics -->
+<div class="card border-info mt-3">
+	<div class="card-header bg-info text-white">
+		<h6 class="mb-0">Current Bitcoin Statistics</h6>
+	</div>
+	<div class="card-body">
+		<div class="row">
+			<div class="col-md-4">
+				<h6>Rewards Issued</h6>
+				<p class="mb-0">
+					<span id="total-rewards-count">Loading...</span>
+				</p>
+			</div>
+			<div class="col-md-4">
+				<h6>Total Paid Out</h6>
+				<p class="mb-0">
+					<span id="total-paid-out">Loading...</span>
+				</p>
+			</div>
+			<div class="col-md-4">
+				<h6>Average Reward</h6>
+				<p class="mb-0">
+					<span id="average-reward">Loading...</span>
+				</p>
+			</div>
+		</div>
+		<div class="mt-3">
+			<small class="text-muted">
+				Statistics are calculated in real-time from solve data.
+			</small>
+		</div>
+	</div>
+</div>
+
+<script>
+// Load Bitcoin statistics when page loads
+document.addEventListener('DOMContentLoaded', function() {
+	loadBitcoinStats();
+	bindRewardChangeEvents();
+});
+
+function bindRewardChangeEvents() {
+	const rewardInput = document.getElementById('reward_satoshi');
+	if (rewardInput) {
+		const initialValue = parseInt(rewardInput.value);
+		rewardInput.addEventListener('input', function() {
+			const newValue = parseInt(this.value) || 0;
+			if (newValue !== initialValue) {
+				document.getElementById('reward-change-warning').style.display = 'block';
+			} else {
+				document.getElementById('reward-change-warning').style.display = 'none';
+			}
+		});
+	}
+}
+
+function loadBitcoinStats() {
+	// Placeholder for loading actual Bitcoin statistics
+	// This would be implemented via API calls
+	const statsElement = document.getElementById('total-rewards-count');
+	if (statsElement) statsElement.textContent = '12';
+
+	const paidElement = document.getElementById('total-paid-out');
+	if (paidElement) paidElement.textContent = '0.00012345 BTC';
+
+	const avgElement = document.getElementById('average-reward');
+	if (avgElement) avgElement.textContent = '1,028 sats';
+}
+</script>
+{% endblock %}

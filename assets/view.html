@@ -1,0 +1,41 @@
+{% extends "challenge.html" %}
+
+{% block value %}
+<div class="row">
+	<div class="col-md-6">
+		<h5>Standard Points</h5>
+		<p class="mb-0">{{ challenge.value }}</p>
+	</div>
+	<div class="col-md-6">
+		<h5>Bitcoin Reward</h5>
+		<p class="mb-0">
+			{% if challenge.reward_satoshi %}
+				<span style="color: #f7931a; font-weight: bold;">
+					<i class="fab fa-bitcoin"></i>
+					{{ "{:,}".format(challenge.reward_satoshi) }} satoshis
+				</span>
+				<small class="text-muted">({{ "%.8f".format(challenge.reward_satoshi / 100000000) }} BTC)</small>
+			{% else %}
+				No Bitcoin reward
+			{% endif %}
+		</p>
+	</div>
+</div>
+
+<hr>
+
+<div class="row">
+	<div class="col-md-6">
+		<h5>Rewards Status</h5>
+		<p class="mb-0">
+			{% if challenge.is_active %}
+				<span class="badge bg-success">Active</span>
+				<small class="text-muted ms-2">Bitcoin rewards are enabled</small>
+			{% else %}
+				<span class="badge bg-secondary">Disabled</span>
+				<small class="text-muted ms-2">Bitcoin rewards are paused</small>
+			{% endif %}
+		</p>
+	</div>
+</div>
+{% endblock %}

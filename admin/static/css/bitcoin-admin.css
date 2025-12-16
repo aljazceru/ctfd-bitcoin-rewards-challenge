@@ -1,0 +1,232 @@
+/* Bitcoin Admin Dashboard Styles */
+
+/* Wallet Status Card */
+.wallet-status-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.wallet-balance {
+    margin: 1rem 0;
+}
+
+.wallet-balance .balance-btc {
+    font-size: 2.5rem;
+    font-weight: bold;
+    display: block;
+    line-height: 1;
+}
+
+.wallet-balance .balance-sats {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    margin-left: 1rem;
+}
+
+.wallet-balance .balance-usd {
+    font-size: 1rem;
+    opacity: 0.8;
+    margin-left: 1rem;
+}
+
+/* Statistics Cards */
+.stat-card {
+    border: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card .stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #f7931a;
+    margin-top: 0.5rem;
+}
+
+/* Quick Action Cards */
+.quick-action-card {
+    border: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s;
+    cursor: pointer;
+}
+
+.quick-action-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.quick-action-card i {
+    opacity: 0.8;
+    transition: opacity 0.2s;
+}
+
+.quick-action-card:hover i {
+    opacity: 1;
+}
+
+/* Transaction Table */
+#recent-transactions-table th {
+    border-top: none;
+    font-weight: 600;
+    color: #495057;
+}
+
+.transaction-type-badge {
+    font-size: 0.85rem;
+}
+
+.transaction-amount {
+    font-weight: 600;
+}
+
+.transaction-amount.positive {
+    color: #28a745;
+}
+
+.transaction-amount.negative {
+    color: #dc3545;
+}
+
+/* Modal Styles */
+.modal-header {
+    background: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.invoice-display {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 4px;
+    margin: 1rem 0;
+}
+
+.qr-code-container {
+    padding: 1rem;
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+#invoice-qr {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Loading State */
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+    border-width: 0.1em;
+}
+
+/* Status Indicators */
+.status-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-pending {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.status-confirmed {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-failed {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.status-cancelled {
+    background-color: #e2e3e5;
+    color: #383d41;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .wallet-balance .balance-sats,
+    .wallet-balance .balance-usd {
+        display: block;
+        margin-left: 0;
+        margin-top: 0.25rem;
+    }
+
+    .wallet-status-card .text-end {
+        text-align: left !important;
+        margin-top: 1rem;
+    }
+
+    .stat-card .stat-value {
+        font-size: 1.5rem;
+    }
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateY(-10px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.slide-in {
+    animation: slideIn 0.3s ease-out;
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+    .modal-content {
+        background-color: #2d3748;
+        color: #e2e8f0;
+    }
+
+    .modal-header {
+        background-color: #1a202c;
+        border-bottom-color: #4a5568;
+    }
+
+    .form-control {
+        background-color: #2d3748;
+        border-color: #4a5568;
+        color: #e2e8f0;
+    }
+
+    .form-control:focus {
+        background-color: #2d3748;
+        border-color: #667eea;
+        color: #e2e8f0;
+    }
+}
